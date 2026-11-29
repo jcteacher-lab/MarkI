@@ -1,11 +1,11 @@
-# Simulador Interactivo del Perceptrón Mark I
+# Simulador del Perceptrón · Mark I (1958)
 
-Réplica didáctica e interactiva del diagrama **«Organization of the Mark I Perceptron»** (Rosenblatt, 1958–1960), implementada con HTML5, CSS3 y JavaScript puro, sin dependencias externas. La señal viaja de verdad: cada figura activa unas unidades de asociación concretas y la respuesta se calcula con los pesos actuales de las 96 perillas.
+R�plica didáctica e interactiva de la máquina de Frank Rosenblatt: dibuja en la retina, mira cómo viaja la señal y entrena los pesos. Implementada con HTML5, CSS3 y JavaScript puro, sin dependencias externas.
+
+🔗 **Pruébalo en línea:** <https://jcteacher-lab.github.io/MarkI/>
 
 $$
-A_i = 1 \ \text{si} \sum_{j} s_{ij}\,x_j \ge \theta,
-\qquad
-R_k = \sum_{i} A_i \, w_{ik}
+r_k = \sum_{j=1}^{24} w_{jk}\, a_j
 $$
 
 ---
@@ -14,20 +14,18 @@ $$
 
 1. [Descripción general](#1-descripción-general)
 2. [Objetivos](#2-objetivos)
-3. [Fundamento histórico y matemático](#3-fundamento-histórico-y-matemático)
-   - 3.1 [La máquina Mark I (1958–1960)](#31-la-máquina-mark-i-19581960)
-   - 3.2 [El modelo del simulador](#32-el-modelo-del-simulador)
-   - 3.3 [La regla de aprendizaje](#33-la-regla-de-aprendizaje)
-   - 3.4 [La memoria: las posiciones de las perillas](#34-la-memoria-las-posiciones-de-las-perillas)
+3. [Fundamento matemático](#3-fundamento-matemático)
+   - 3.1 [Arquitectura de la Mark I](#31-arquitectura-de-la-mark-i)
+   - 3.2 [De la retina a las unidades A](#32-de-la-retina-a-las-unidades-a)
+   - 3.3 [Unidades de respuesta](#33-unidades-de-respuesta)
+   - 3.4 [Regla de aprendizaje y fórmulas](#34-regla-de-aprendizaje-y-fórmulas)
 4. [Características de la aplicación](#4-características-de-la-aplicación)
 5. [Guía de uso](#5-guía-de-uso)
-   - 5.1 [Cargar una figura](#51-cargar-una-figura)
-   - 5.2 [Ver viajar la señal y leer el veredicto](#52-ver-viajar-la-señal-y-leer-el-veredicto)
-   - 5.3 [Entrenar la máquina](#53-entrenar-la-máquina)
-   - 5.4 [Ajuste manual y pesos óptimos](#54-ajuste-manual-y-pesos-óptimos)
-   - 5.5 [Cargar pesos desde CSV](#55-cargar-pesos-desde-csv)
-   - 5.6 [Navegar, comparar y graficar los óptimos](#56-navegar-comparar-y-graficar-los-óptimos)
-   - 5.7 [Guardar resultados: los cuatro CSV](#57-guardar-resultados-los-cuatro-csv)
+   - 5.1 [Flujo básico](#51-flujo-básico)
+   - 5.2 [Controles interactivos](#52-controles-interactivos)
+   - 5.3 [Ejemplo guiado](#53-ejemplo-guiado)
+   - 5.4 [Cómo leer el resultado](#54-cómo-leer-el-resultado)
+   - 5.5 [Registros y archivos CSV](#55-registros-y-archivos-csv)
 6. [Arquitectura del proyecto](#6-arquitectura-del-proyecto)
 7. [Interfaz y salidas visuales](#7-interfaz-y-salidas-visuales)
 8. [Instalación y ejecución](#8-instalación-y-ejecución)
@@ -41,158 +39,223 @@ $$
 
 ## 1. Descripción general
 
-**Simulador Interactivo del Perceptrón Mark I** es una aplicación web autocontenida que reproduce, de forma simplificada pero funcional, la organización de la primera máquina que aprendía de sus errores: la **Mark I Perceptron**, construida por Frank Rosenblatt y su equipo en el Cornell Aeronautical Laboratory a finales de los años cincuenta.
+**Simulador del Perceptrón · Mark I (1958)** es una aplicación web autocontenida que reproduce, de forma didáctica, la organización del *Mark I Perceptron* de Frank Rosenblatt: una retina de **400 fotoceldas** (20 × 20) que solo distinguen luz (1) y sombra (0), una capa de **unidades de asociación (A)** y una capa de **unidades de respuesta (R)**.
 
-La pantalla reproduce el diagrama histórico en tres paneles — **Retina → Asociación → Respuesta** — y todo lo que se ve ocurre de verdad en el modelo interno: la retina de **400 fotoceldas (20 × 20)** convierte la figura en unos y ceros; **24 unidades de asociación** (las visibles de las 512 de la máquina real) reciben la señal por conexiones fijas y aleatorias; y **4 unidades de respuesta** (de las 8 originales) votan con los pesos guardados en **96 potenciómetros** ajustables, visibles y manipulables.
+Cada unidad A recibe **40 conexiones fijas y aleatorias** desde la retina, cada una con signo +1 o −1. Suma las señales de las fotoceldas encendidas y se enciende si la suma alcanza su **umbral** (2). Cada unidad R suma los **pesos entrenables** de las unidades A encendidas: esos pesos son lo único que aprende, igual que en la máquina real. En el simulador viven en los **potenciómetros**, que se pueden ver y girar a mano, como en el gabinete original.
 
-El proyecto está pensado como recurso pedagógico para enseñar, con las manos en la máquina, qué es un perceptrón, cómo aprende con la regla de corrección de error y cuáles fueron sus límites históricos — incluida su debilidad más famosa: no tolera figuras desplazadas o de otro tamaño.
+Las conexiones retina → A se generan una sola vez con una semilla fija (1958): siempre son las mismas, como el cableado de la máquina. Los pesos A → R empiezan en cero y se ajustan con la **regla del perceptrón**: si la respuesta es incorrecta, se refuerzan las conexiones de las unidades A encendidas hacia la respuesta correcta y se debilitan hacia la incorrecta.
+
+> **Versión didáctica:** se muestran **24 de las 512** unidades A y **4 respuestas** (figuras) en vez de 8.
+
+Al abrir el simulador, la retina trae cargado el **Triángulo** y los 96 pesos están en cero: la máquina todavía no sabe nada y hay que entrenarla, precargarla o ajustarla a mano.
+
+El proyecto está pensado como recurso pedagógico para **inteligencia artificial**, **redes neuronales** e **historia de la computación** en educación media superior y universitaria introductoria.
 
 ---
 
 ## 2. Objetivos
 
-- **Comprender** la arquitectura S → A → R del perceptrón original y el papel de cada capa.
-- **Visualizar** el viaje completo de la señal, conexión por conexión, hasta la respuesta.
-- **Experimentar** la regla de aprendizaje: cómo un error mueve las perillas y cómo la máquina converge.
-- **Distinguir** lo que en la máquina era fijo (el cableado aleatorio retina → A) de lo que aprendía (los pesos A → R).
-- **Entender** que la memoria de la Mark I era física: las posiciones de los potenciómetros.
-- **Comprobar** los límites del modelo: una sola memoria compartida para todas las figuras, y nula invarianza ante traslaciones o cambios de escala.
-- **Experimentar** con varios juegos de pesos válidos: cargar CSV, navegarlos, compararlos y graficarlos como una estación de laboratorio.
-- **Servir** como material de clase, demostración y autoestudio en cursos introductorios de inteligencia artificial.
+- **Comprender** la organización en tres capas (S → A → R) y qué parte del sistema es fija y cuál aprende.
+- **Visualizar** cómo una figura dibujada en la retina se convierte en una señal que viaja hasta una respuesta ganadora.
+- **Experimentar** con los pesos A → R: entrenarlos automáticamente, precargarlos, girar los potenciómetros a mano, asignarlos al azar o cargarlos desde un archivo CSV.
+- **Relacionar** la regla del perceptrón con lo que ocurre en cada perilla: un paso por cada error.
+- **Analizar** los resultados con la bitácora, la tabla de entrenamientos, el comparador y la gráfica de márgenes.
+- **Reflexionar** sobre los límites del perceptrón: la máquina solo aprende las figuras exactas con las que se entrena.
+- **Servir** como material complementario en clases presenciales o virtuales, tareas dirigidas y autoestudio.
 
 ---
 
-## 3. Fundamento histórico y matemático
+## 3. Fundamento matemático
 
-### 3.1 La máquina Mark I (1958–1960)
+### 3.1 Arquitectura de la Mark I
 
-El perceptrón fue propuesto por **Frank Rosenblatt** en 1958 (*The Perceptron: A Probabilistic Model for Information Storage and Organization in the Brain*, Psychological Review) y construido como máquina real — la Mark I — en el Cornell Aeronautical Laboratory, con financiamiento de la Office of Naval Research. Su manual de operación (Hay & Murray, 1960) describe una retina de **400 fotoceldas** en rejilla de 20 × 20, **512 unidades de asociación** y **8 unidades de respuesta**, con los pesos implementados como potenciómetros motorizados: al cometer un error, unos motores de 12 V giraban un paso las perillas de las unidades encendidas. Los resultados de cada ensayo se anotaban **a mano** en una bitácora.
+La Mark I se organiza en tres capas: la **retina** (unidades S), las **unidades de asociación** (A) y las **unidades de respuesta** (R). Solo las conexiones A → R son ajustables.
 
-### 3.2 El modelo del simulador
+| Capa | Mark I (Rosenblatt) | Este simulador | ¿Se entrena? |
+|------|---------------------|----------------|--------------|
+| **S** (retina) | 400 fotoceldas (20 × 20) | 400 fotoceldas (20 × 20) | No |
+| **A** (asociación) | 512 unidades | 24 unidades, con 40 entradas cada una y umbral 2 | No (conexiones y umbral fijos) |
+| **R** (respuesta) | 8 unidades | 4 unidades: Triángulo, Círculo, Cuadrado y Letra T | Sí, mediante los pesos A → R |
 
-El simulador conserva la organización y las proporciones didácticas del diagrama, con simplificaciones declaradas:
+Con 24 unidades A y 4 respuestas, la máquina tiene $24 \times 4 = 96$ pesos, cada uno representado por un potenciómetro.
 
-| Elemento | Máquina real | Simulador |
-|----------|--------------|-----------|
-| Retina | 400 fotoceldas (20 × 20) | 400 fotoceldas (20 × 20) |
-| Unidades A | 512 | **24 visibles**, cada una con **40 conexiones** fijas |
-| Conexiones S → A | Aleatorias, fijas, ±1 | Aleatorias, fijas, ±1, generadas con semilla **1958** (siempre las mismas) |
-| Umbral de A | Unidades de umbral tipo McCulloch–Pitts | Suma ≥ **2** para encenderse |
-| Unidades R | 8 | **4 clases**: Triángulo, Círculo, Cuadrado, Letra T |
-| Pesos A → R | Potenciómetros (posición continua) | **96 perillas** con valores enteros y **tope físico ±10** (un paso = 13.5°) |
+En la máquina real, cada peso **era** un potenciómetro: su valor estaba en la posición de la perilla, no en una memoria. Al entrenar, un motorcito giraba las perillas de las unidades encendidas: **un paso por cada error**. Otra diferencia con la máquina real: allí las unidades R se inhibían entre sí (la más activa apagaba a las demás); aquí simplemente gana la suma mayor.
 
-Las figuras base ocupan: Triángulo **130** fotoceldas, Círculo **124**, Cuadrado **144** y Letra T **58**.
+### 3.2 De la retina a las unidades A
 
-La respuesta de la máquina es la clase con mayor suma $R_k$; hay **empate** solo si las cuatro sumas son iguales. Un solo juego de 96 pesos clasifica las cuatro figuras: tras el entrenamiento desde cero, los márgenes de victoria son **1 (Triángulo), 5 (Círculo), 5 (Cuadrado) y 2 (Letra T)**, y solo **28 de las 96 perillas** quedan fuera de cero.
+Sea $s_i \in \{0, 1\}$ el estado de la fotocelda $i$ ($i = 1, \dots, 400$). Cada unidad A $j$ está conectada a un conjunto $S_j$ de **40 fotoceldas distintas**, elegidas al azar, mediante conexiones $c_{ji} \in \{+1, -1\}$ (50 % de probabilidad para cada signo). Este cableado se genera una sola vez con una semilla fija (1958) y nunca cambia.
 
-### 3.3 La regla de aprendizaje
-
-Es la regla de corrección de error del perceptrón, aplicada solo cuando la máquina se equivoca y solo sobre las unidades A encendidas:
+**Suma de entrada de la unidad A** (solo aportan las fotoceldas encendidas):
 
 $$
-w_{ik} \leftarrow w_{ik} + 1 \ \text{(clase correcta)}, \qquad
-w_{ik} \leftarrow w_{ik} - 1 \ \text{(clase predicha)}
+x_j = \sum_{i \in S_j} c_{ji}\, s_i
 $$
 
-Repetir una presentación sin entrenar no cambia nada: la máquina es determinista y los pesos solo se mueven con la corrección. El entrenamiento completo desde cero converge en **4 rondas** (una ronda = presentar las 4 figuras); con arranque aleatorio converge siempre en las pruebas realizadas (300 semillas, máximo 6 rondas), llegando cada vez a **un juego de pesos distinto pero válido** — no existe un único «óptimo»: el perceptrón se detiene en el primer juego que clasifica todo bien.
+**Encendido** (la unidad se enciende si la suma alcanza el umbral fijo $\theta = 2$):
 
-### 3.4 La memoria: las posiciones de las perillas
+$$
+a_j =
+\begin{cases}
+1 & \text{si } x_j \ge \theta \\
+0 & \text{en otro caso}
+\end{cases}
+$$
 
-En la Mark I no había memoria electrónica: lo aprendido **era** la posición de los ejes de los potenciómetros, y el manual dedicaba una sección a resguardarla anotando las posiciones para reaplicarlas después. El simulador reproduce esa idea en cuatro niveles: las perillas visibles del panel, la tabla de «pesos en valores», los archivos CSV que guardan las 96 posiciones de cada entrenamiento u óptimo encontrado, y la carga de esos CSV de vuelta al panel de potenciómetros.
+### 3.3 Unidades de respuesta
+
+Cada unidad R $k$ suma los pesos de las unidades A encendidas hacia su figura:
+
+$$
+r_k = \sum_{j=1}^{24} w_{jk}\, a_j, \qquad w_{jk} \in \{-10, \dots, 10\}
+$$
+
+Los pesos son **enteros**. Centro del potenciómetro = 0, giro a la derecha = peso positivo, giro a la izquierda = peso negativo, con **tope físico en ±10**.
+
+**Respuesta ganadora:** la suma mayor gana; sale 1 en esa unidad y 0 en las demás.
+
+$$
+\hat{k} = \arg\max_k \, r_k
+$$
+
+- Si las **cuatro** sumas son iguales, hay **empate** y no hay respuesta ganadora: todas las unidades R quedan en 0.
+- Si el empate es solo entre las sumas mayores, gana la primera en el orden Triángulo, Círculo, Cuadrado, Letra T.
+
+**Acierto.** Al presentar la figura $k^*$, la máquina acierta si $\hat{k} = k^*$ y no hubo empate total.
+
+**Margen de una figura.** Es su suma correcta menos la mayor suma rival:
+
+$$
+m_k = r_k - \max_{l \neq k} r_l
+$$
+
+Un margen positivo y grande significa que la figura gana con holgura. **Más alto = más robusto.** El margen total de un juego de pesos es $M = \sum_k m_k$ sobre las cuatro figuras base.
+
+### 3.4 Regla de aprendizaje y fórmulas
+
+**Regla del perceptrón.** Si al presentar la figura correcta $k^*$ la máquina falla (la ganadora $\hat{k}$ es otra, o hay empate total), entonces, para **cada unidad A encendida** ($a_j = 1$):
+
+$$
+w_{jk^*} \leftarrow w_{jk^*} + 1, \qquad w_{j\hat{k}} \leftarrow w_{j\hat{k}} - 1 \quad (\hat{k} \neq k^*)
+$$
+
+Cada actualización es **un paso** de la perilla (una unidad de la escala). Las unidades A apagadas no se modifican, y un peso que ya está en el tope $\pm 10$ se queda ahí. Si la respuesta es correcta, no cambia nada. En un empate total, $\hat{k}$ es la primera respuesta (Triángulo).
+
+**Ejemplo ilustrativo** (valores inventados para explicar la regla; no son salida del simulador). Se presenta el Círculo ($k^* = 2$) y hay 3 unidades A encendidas. Las sumas son $r_1 = 4$, $r_2 = 1$, $r_3 = -2$, $r_4 = 0$, así que gana el Triángulo y la respuesta es incorrecta. Cada una de las 3 unidades encendidas refuerza su peso hacia el Círculo y debilita su peso hacia el Triángulo:
+
+$$
+r_2 = 1 + 3 = 4, \qquad r_1 = 4 - 3 = 1
+$$
+
+Ahora el Círculo gana con margen $4 - 1 = 3$. Un solo error corrigió la respuesta para esa figura.
+
+**Entrenamiento automático.** Se organiza en **rondas**. En cada ronda se presentan las 4 figuras base en orden (Triángulo, Círculo, Cuadrado, Letra T) y, tras cada presentación, se aplica la regla. El entrenamiento termina cuando una ronda completa no tiene errores o al llegar a **60 rondas**. Arranca desde pesos enteros al azar entre −2 y +2.
+
+**Precarga de pesos entrenados.** Parte de pesos en cero y ejecuta el mismo entrenamiento completo al instante, sin animación. Como no hay azar, siempre llega al mismo resultado reproducible. No es un óptimo único: existen muchos juegos de pesos válidos.
+
+**Criterio de «peso óptimo».** La aplicación lleva una *mejor marca* de calidad: primero el número de aciertos y, a igual número, el margen total $M$. Si un ajuste **a mano** (o el ajuste aleatorio, por pura suerte) supera esa marca y además la máquina acierta las **4 figuras**, se registra un nuevo peso óptimo.
+
+**Complemento teórico (no implementado en la aplicación).** El teorema de convergencia del perceptrón garantiza que esta regla termina en un número finito de correcciones cuando las clases son linealmente separables en el espacio de las unidades A. En este simulador esa garantía no aplica de forma directa: hay solo 24 unidades A, cableado aleatorio fijo y pesos con tope.
 
 ---
 
 ## 4. Características de la aplicación
 
-- ✅ **Retina dibujable** de 400 fotoceldas (clic o arrastre), con botones para las 4 figuras base y contador de fotoceldas encendidas.
-- ✅ **Carga de patrones desde imagen** (JPG/PNG): la imagen se muestrea, se recorta, se centra y se ajusta sola a la escala de las figuras base; se informa el **parecido** con cada figura (coeficiente Dice) y hay opción de invertir (figura clara sobre fondo oscuro).
-- ✅ **Viaje de la señal animado**: el pulso sale de la retina, las unidades A que llegan a su umbral se encienden y los votos llegan a las respuestas; al terminar, **el recorrido completo queda fijo** en pantalla para estudiarlo.
-- ✅ **Veredictos con color y ventanita emergente**: 🏆 verde si acierta, 💀 rojo si falla (su respuesta incorrecta se pinta de rojo), ⚖️ naranja si empata. Solo se califica acierto/falla cuando la figura es exactamente una de las 4 base; en caso contrario el anuncio es neutro.
-- ✅ **Validación antes del viaje**: sin figura cargada, o con las 96 perillas en cero, la aplicación no inicia el viaje y lo explica en una ventanita (con pesos en cero la máquina solo empataría).
-- ✅ **Regla de oro de la interfaz**: el panel de respuestas solo se pinta como resultado de un viaje real; cualquier cambio de pesos o de figura borra el resultado anterior.
-- ✅ **Entrenamiento automático** de las 4 figuras, con el viaje visible en cada presentación, **arranque desde pesos aleatorios** y botón para detenerlo conservando lo aprendido.
-- ✅ **Precarga de pesos entrenados**: carga al instante, sin recorrido, el juego de pesos que resulta de entrenar desde cero — como el operador que reaplica las posiciones anotadas — y deja que el usuario pruebe cada figura a mano.
-- ✅ **Ajuste aleatorio** de las 96 perillas (entre −2 y +2), con leyenda emergente que advierte que el resultado es cosa de suerte: favorable o adverso. **Si el azar produce un juego que supera la mejor marca con las 4 figuras correctas**, la app lo celebra como «¡Nuevo peso óptimo encontrado! (¡pura suerte!)», lo guarda y descarga su CSV.
-- ✅ **Panel de potenciómetros**: las 96 perillas en una ventana, con ajuste manual por unidad (arrastre, flechas del teclado, puesta a cero de una unidad o de todas) y tope físico en ±10.
-- ✅ **Pesos en valores**: tabla numérica con los 96 pesos actuales (24 × 4) y la calidad de la máquina (aciertos y márgenes), sin ir perilla por perilla.
-- ✅ **Detección de pesos óptimos por ajuste fino manual**: si ajustando a mano se supera la mejor marca de la máquina con las 4 figuras correctas, la aplicación lo celebra («¡Nuevo peso óptimo encontrado!»), lo guarda en una lista persistente y descarga su CSV automáticamente.
-- ✅ **📂 Cargar pesos desde CSV**: carga cualquier CSV de óptimos (propio o externo) en el panel de potenciómetros. Localiza las columnas por su nombre, pregunta qué fila aplicar si hay varias y respeta el tope físico ±10.
-- ✅ **◀ ▶ Navegación entre óptimos**: si el CSV tiene varias filas, un navegador permite recorrerlas como un carrusel, aplicando cada juego de pesos al panel y mostrando su calidad (aciertos y margen total).
-- ✅ **📊 Comparador contra referencia**: muestra en una tabla las **diferencias perilla-por-perilla** entre los pesos actuales y una referencia (el CSV cargado o una instantánea tomada a mano), con el conteo de perillas cambiadas y la suma de |Δ|.
-- ✅ **📈 Gráfica de márgenes**: un gráfico SVG con los 4 márgenes de cada óptimo del CSV cargado, para comparar de un vistazo cuál es el más robusto. Cada barra tiene tooltip con su valor exacto.
-- ✅ **💾 Guardar estado actual**: descarga instantánea de los pesos actuales como un CSV de un solo renglón, con las mismas columnas que el archivo de óptimos.
-- ✅ **Bitácora de la sesión** con exportación a CSV (todos los eventos, más el estado final de los 96 potenciómetros).
-- ✅ **Tabla de entrenamientos** persistente: una fila por entrenamiento con rondas, aciertos, márgenes y las 96 posiciones; exportable a CSV (109 columnas, números listos para analizar).
-- ✅ **Leyendas emergentes** (tooltips) en los botones especiales y ventanas de explicación «¿Qué es…?» para cada elemento del diagrama.
-- ✅ **Sin dependencias**: HTML + CSS + JavaScript puro, sin servidor; funciona sin conexión abriendo el archivo.
+- ✅ **Retina de 20 × 20** en la que se dibuja con el ratón o el dedo (Pointer Events), con contador de fotoceldas encendidas.
+- ✅ **Cuatro figuras base** (Triángulo, Círculo, Cuadrado y Letra T) y botón para limpiar la retina.
+- ✅ **Carga de patrón desde imagen**: se recorta, se centra y se ajusta a la escala de las figuras base, con opción de **invertir**. Informa el **parecido** (porcentaje) con cada figura base.
+- ✅ **Conexiones S → A fijas y aleatorias**, generadas con una semilla fija (1958).
+- ✅ **Viaje de la señal** animado en cuatro fases: pulso en la retina, viaje S → A, encendido de las unidades A y viaje A → R.
+- ✅ **Detalle por unidad A**: sus conexiones, cuántas suman y cuántas restan con el patrón actual, su suma, el umbral y si se encendió.
+- ✅ **Panel de potenciómetros**: las 96 perillas con tope en ±10, y ajuste manual por unidad con ratón, dedo o flechas del teclado.
+- ✅ **Cuatro fuentes de pesos**: entrenamiento automático, precarga determinista, ajuste manual/aleatorio y carga desde CSV.
+- ✅ **Entrenamiento automático visible**: se ve el viaje en cada presentación y se puede **detener** con el mismo botón.
+- ✅ **Tabla de valores** con las 96 perillas como números y la calidad actual (aciertos y márgenes).
+- ✅ **Comparador** entre los pesos actuales y una referencia, **navegación** entre las filas de un CSV cargado y **gráfica de márgenes**.
+- ✅ **Bitácora** de eventos, **tabla de entrenamientos** y lista de **pesos óptimos**, todas exportables a CSV.
+- ✅ **Historiales persistentes**: la tabla de entrenamientos y la lista de óptimos se conservan en el navegador aunque se cierre la página.
+- ✅ **Ventanas emergentes** de veredicto con código de colores y ayudas «¿Qué es…?» en cada elemento.
+- ✅ **Accesibilidad básica**: perillas con `role="slider"` y `aria-label`, diálogos con `aria-modal`, leyendas visibles también con el foco del teclado y cierre de paneles con Esc.
+- ✅ **Diseño adaptable**: la escena se encoge y, en pantallas angostas, se apila en vertical.
+- ✅ **Sin dependencias**: HTML + CSS + JavaScript puro, sin servidor.
 
 ---
 
 ## 5. Guía de uso
 
-### 5.1 Cargar una figura
+### 5.1 Flujo básico
 
-| Vía | Cómo |
-|-----|------|
-| **Botones** | Triángulo, Círculo, Cuadrado o Letra T cargan la figura base exacta. |
-| **Dibujo** | Clic o arrastre sobre la retina para encender/apagar fotoceldas. |
-| **Imagen** | «Cargar patrón desde imagen» (JPG/PNG); marca «Invertir» si la figura es clara sobre fondo oscuro. La aplicación recorta, centra y escala la figura sola, y reporta su parecido con las 4 base. |
+1. **Dibuja** en la retina, carga una figura base o sube una imagen.
+2. **Entrena** los pesos (entrenamiento automático o precarga), **gíralos a mano** en el panel de potenciómetros o cárgalos desde un CSV.
+3. Pulsa **«▶ Ver viajar la señal»** para ver cómo la figura activa unidades A y qué respuesta gana.
+4. **Evalúa** de nuevo cada figura y revisa aciertos y márgenes (por ejemplo, en «Ver pesos en valores»).
+5. **Guarda** bitácora, entrenamientos u óptimos en CSV para analizarlos después.
 
-### 5.2 Ver viajar la señal y leer el veredicto
+### 5.2 Controles interactivos
 
-1. Con una figura cargada y la máquina con pesos (entrenada, precargada o ajustada), pulsa **«▶ Ver viajar la señal»**.
-2. Observa el recorrido: retina → unidades A encendidas → votos a las respuestas. La respuesta ganadora se pinta **en cuanto llegan los votos**.
-3. Al terminar, el recorrido queda fijo y aparece la ventanita de veredicto (🏆 acierta · 💀 falla · ⚖️ empata). Toca una unidad A para ver su cuenta completa en la tarjeta «Detalle».
+| Control | Efecto |
+|---------|--------|
+| **Clic o arrastre sobre la retina** | Alterna fotoceldas. La primera celda tocada decide si lo que se arrastra enciende o apaga. |
+| **Triángulo · Círculo · Cuadrado · Letra T** | Cargan la figura base correspondiente en la retina. |
+| **Limpiar** | Vacía la retina. |
+| **Cargar patrón desde imagen** | Convierte una imagen (JPG, PNG…) a la rejilla de 20 × 20. |
+| **Invertir (figura clara, fondo oscuro)** | Por defecto la figura es lo oscuro sobre fondo claro; esta casilla lo lee al revés. |
+| **Tocar una unidad A** | Muestra su detalle y dibuja sus 40 conexiones sobre la retina. |
+| **Tocar una respuesta R** | Abre la explicación de qué es una unidad de respuesta. |
+| **¿Qué es…?** | Abre una explicación del elemento junto al que aparece. |
+| **▶ Ver viajar la señal** | Evalúa la retina actual y anima el recorrido. Pide entrenar antes si las 96 perillas están en cero. |
+| **Entrenamiento automático (las 4 figuras)** | Parte de pesos al azar entre −2 y +2 y entrena hasta acertar las 4 figuras o llegar a 60 rondas. Mientras corre, el botón cambia a **«■ Detener entrenamiento»**. |
+| **Precargar pesos entrenados** | Carga al instante el resultado de un entrenamiento completo desde cero, sin recorrido. |
+| **Ver pesos en valores** | Abre la tabla con las 96 perillas como números. |
+| **Reiniciar pesos** | Devuelve las 96 perillas a cero. |
+| **🎲 Ajuste aleatorio** | Asigna a las 96 perillas enteros al azar entre −2 y +2. No es aprendizaje. |
+| **📂 Cargar pesos desde CSV** | Carga un juego de 96 pesos desde un CSV de óptimos y pregunta qué fila aplicar si hay varias. |
+| **◀ Anterior · Siguiente ▶** | Aparecen tras cargar un CSV. Recorren sus filas (de forma circular) y aplican los pesos de cada una. |
+| **📊 Comparar con cargados** | Compara los pesos actuales con la referencia (la fila cargada del CSV). |
+| **📈 Ver márgenes del CSV** | Muestra los 4 márgenes de cada fila del CSV cargado. |
+| **💾 Guardar estado actual** | Descarga los pesos actuales como un CSV de una sola fila. |
+| **Ajustar potenciómetros** | Abre el panel de los pesos A → R. |
+| **Unidad + perillas grandes** (panel de potenciómetros) | Eligen una unidad A y giran sus 4 perillas con ratón, dedo o flechas del teclado. Los cambios son instantáneos y quedan en la bitácora. |
+| **Poner en cero esta unidad / todas** | Devuelven a cero las perillas de la unidad elegida o las 96. |
+| **Tocar una celda del panel** | Lleva esa unidad al ajuste manual y la muestra en el Detalle. |
+| **Esc** | Cierra el panel o la ventana abierta. |
 
-### 5.3 Entrenar la máquina
+Mientras corre una animación o el entrenamiento automático, el resto de los botones se desactivan.
 
-| Botón | Qué hace |
-|-------|----------|
-| **Entrenamiento automático (las 4 figuras)** | Parte de perillas al azar y presenta las 4 figuras una y otra vez, con el viaje visible, corrigiendo en cada error. Se puede detener; lo aprendido hasta ese momento se conserva. |
-| **Precargar pesos entrenados** | Carga al instante el juego de pesos de un entrenamiento completo desde cero (márgenes 1 · 5 · 5 · 2). Sin recorrido: tú eliges la figura y la pruebas. |
-| **🎲 Ajuste aleatorio** | Revuelve las 96 perillas entre −2 y +2. No es aprendizaje: puede salir favorable o adverso. |
-| **Reiniciar pesos** | Devuelve las 96 perillas a cero: la máquina olvida todo. |
+### 5.3 Ejemplo guiado
 
-### 5.4 Ajuste manual y pesos óptimos
+1. Al abrir el simulador verás el **Triángulo** cargado y las perillas en cero. Si pulsas **Ver viajar la señal** ahora, un aviso amarillo te dice que primero hay que entrenar.
+2. Pulsa **Entrenamiento automático**. Observa cómo viaja la señal en cada presentación y cómo giran las perillas cuando hay error. Al terminar se agrega una fila a la tabla de entrenamientos.
+3. Carga cada figura y pulsa **Ver viajar la señal**: debe aparecer 🏆 con la tarjeta verde con resplandor.
+4. Toca una unidad A para ver cuántas de sus 40 conexiones suman, cuántas restan y si superó el umbral.
+5. Dibuja una figura parecida a un círculo o sube una imagen. La máquina responde, pero aparece 🔍: no hay una «respuesta correcta» contra la cual calificarla. Prueba con distintos tamaños y trazos y comprueba si la máquina se confunde.
+6. Abre **Ajustar potenciómetros**, elige una unidad y gira una perilla. Si con tus ajustes superas la mejor marca y las 4 figuras quedan bien, la aplicación celebra un **nuevo peso óptimo** y descarga su CSV.
 
-1. Abre **«Ajustar potenciómetros»** (bajo la rejilla de unidades A): verás las 96 perillas.
-2. Toca una fila o elige la unidad en el selector y gira sus 4 perillas grandes con el ratón, el dedo o las flechas del teclado. Justo debajo está «Poner en cero esta unidad»; en el pie, «Poner en cero todas» y «Ver pesos en valores».
-3. La aplicación lleva la **mejor marca** de la sesión (aciertos y margen total). Si tu ajuste la supera con las 4 figuras correctas, aparecerá **«¡Nuevo peso óptimo encontrado!»**, el juego se anotará en la lista de óptimos y su CSV se descargará solo.
+### 5.4 Cómo leer el resultado
 
-### 5.5 Cargar pesos desde CSV
+| Resultado | Significado | Señal visual |
+|-----------|-------------|--------------|
+| **Acierto** | La respuesta ganadora coincide con la figura de la retina. | Tarjeta verde con resplandor · ventana 🏆 |
+| **Fallo** | Ganó una respuesta distinta de la figura. | Tarjeta roja · ventana 💀 |
+| **Empate** | Las 4 respuestas sumaron lo mismo (o no se encendió ninguna unidad A). | Tarjetas en naranja · ventana ⚖️ |
+| **Sin referencia** | El patrón no es exactamente una de las 4 figuras base (dibujo libre o imagen cargada), así que no hay respuesta correcta. La máquina responde, pero no se califica. | Ventana 🔍 (teal) |
+| **Aviso de validación** | No se puede iniciar el viaje: la retina está vacía o las 96 perillas están en cero. | Ventana amarilla |
 
-El botón **«📂 Cargar pesos desde CSV»** aplica al panel de potenciómetros cualquier archivo de pesos en formato CSV (por ejemplo, `25_optimos_markI.csv` o cualquiera de tus `optimos_markI_*.csv`).
+Las ventanas se cierran solas a los pocos segundos o con un clic. Los colores completos están en la [sección 7](#7-interfaz-y-salidas-visuales).
 
-- **Localización por nombre**: el parser busca las columnas `A1 → Triángulo`, `A1 → Círculo`, …, `A24 → Letra T` por su encabezado, así que el orden de las columnas no importa.
-- **Varias filas**: si el CSV tiene N filas, aparece un `prompt()` con la lista numerada para que elijas cuál cargar.
-- **Tolerancia a BOM y comillas**: el parser maneja el BOM de Excel y comas dentro de comillas dobles.
-- **Recorte al tope físico**: cualquier peso fuera de ±10 se recorta (coherente con el motorcito real de la Mark I).
-- **Actualización de la marca**: si el CSV cargado supera la mejor marca actual, esta se actualiza; si no, queda intacta.
-- **Bitácora**: cada carga se registra como evento `Carga de pesos desde CSV`, listo para aparecer en el próximo `bitacora_markI_*.csv`.
+### 5.5 Registros y archivos CSV
 
-### 5.6 Navegar, comparar y graficar los óptimos
+| Registro | Contenido | Cómo se guarda |
+|----------|-----------|----------------|
+| **Bitácora** | Todos los eventos de la sesión (carga de figuras, evaluaciones, ajustes, entrenamientos…), más una fila por cada unidad A con el estado final de los potenciómetros. La lista en pantalla muestra solo los últimos 30 eventos. **No se conserva al cerrar la página.** | **Guardar bitácora (CSV)** → `bitacora_markI_AAAA-MM-DD_HHMM.csv` |
+| **Tabla de entrenamientos** | **Una sola fila** por cada entrenamiento terminado (automático o precarga): tipo, rondas, pasos, si convergió, aciertos, 4 márgenes, perillas en el tope y los 96 pesos finales. Un entrenamiento detenido no agrega fila. Se acumula aunque cierres la página. | **Guardar entrenamientos (CSV)** → `entrenamientos_markI_*.csv` · **Borrar historial** |
+| **Pesos óptimos** | Los juegos de pesos que superan la mejor marca con las 4 figuras correctas: origen, aciertos, margen total, 4 márgenes y los 96 pesos. Se acumulan aunque cierres la página; el CSV de cada nuevo óptimo se descarga automáticamente. | **Guardar óptimos (CSV)** → `optimos_markI_*.csv` · **Borrar óptimos** |
+| **Estado actual** | Una instantánea de los 96 pesos, con el mismo formato que el CSV de óptimos. | **💾 Guardar estado actual** → `estado_markI_*.csv` |
 
-Tras cargar un CSV con varias filas, aparecen **3 botones y un navegador** adicionales:
+Los CSV de entrenamientos, óptimos y estado traen los 96 pesos en columnas con el nombre `A1 → Triángulo`, `A1 → Círculo`, …, `A24 → Letra T`.
 
-| Control | Función |
-|---------|---------|
-| **◀ Anterior / Siguiente ▶** | Recorre las filas del CSV cargado. El indicador `N/M` y el origen se muestran al centro; cada cambio aplica los pesos al panel y actualiza la calidad. |
-| **📊 Comparar con cargados** | Abre un modal con una tabla 24×4 que muestra la diferencia `actual − referencia` perilla por perilla (verde = subió, coral = bajó, gris = sin cambio). Debajo, un resumen con perillas cambiadas, sin cambios y suma de \|Δ\|. |
-| **📈 Ver márgenes del CSV** | Genera un SVG con los 4 márgenes de cada óptimo (una barra por clase), coloreadas por figura. Cada barra tiene tooltip con su valor exacto. Sirve para identificar de un vistazo los óptimos más robustos. |
-| **Tomar actuales como referencia** | Botón dentro del comparador: reemplaza la referencia por los pesos actuales. Útil para comparar dos ajustes manuales entre sí, sin recargar el CSV. |
+**Carga desde CSV.** El botón **📂 Cargar pesos desde CSV** busca esas 96 columnas por su nombre, así que acepta los CSV de óptimos y de estado que exporta la aplicación, o cualquier archivo externo con las mismas columnas. Si el archivo tiene varias filas, pregunta qué número cargar. Los valores se limitan al tope de ±10. Para la gráfica de márgenes usa las columnas `Margen → Triángulo`, … del archivo; si faltan, los márgenes se muestran como 0.
 
-### 5.7 Guardar resultados: los cuatro CSV
-
-| Archivo | Contenido | Columnas | Persistencia |
-|---------|-----------|----------|--------------|
-| `bitacora_markI_*.csv` | Todos los eventos de la sesión + el estado final de las 96 perillas | 10 + estado | Por sesión |
-| `entrenamientos_markI_*.csv` | Una fila por entrenamiento (automático o precarga) | 109 | `localStorage` |
-| `optimos_markI_*.csv` | Una fila por peso óptimo encontrado (a mano, por azar o por carga manual) | 105 | `localStorage` |
-| `estado_markI_*.csv` | Instantánea de los pesos actuales (una fila) | 105 | Solo el archivo |
-
-El **💾 Guardar estado actual** descarga una única fila con la calidad actual y los 96 pesos, con el mismo esquema que `optimos_markI_*.csv`. Es la forma rápida de conservar un experimento sin ensuciar la lista de óptimos.
-
-Los cuatro usan UTF-8 con BOM y números «crudos» en las columnas de pesos y márgenes, para poder compararlos y analizarlos directamente en una hoja de cálculo. La tabla de entrenamientos y la lista de óptimos se conservan en el navegador (`localStorage`) aunque se cierre la página.
+**Seguridad y compatibilidad.** Los textos que empiezan con `=`, `+`, `-` o `@` se escriben con un apóstrofo inicial para evitar la ejecución de fórmulas al abrir el CSV en Excel, y los archivos llevan marca BOM UTF-8 para que los acentos se lean bien.
 
 ---
 
@@ -201,138 +264,178 @@ Los cuatro usan UTF-8 con BOM y números «crudos» en las columnas de pesos y m
 El código está dividido en tres archivos independientes, que deben estar en la misma carpeta:
 
 ```text
-perceptron-mark1/
-├── index.html    # Estructura y contenido semántico
-├── styles.css    # Estilos, variables CSS y diseño responsivo
-├── app.js        # Lógica: modelo del perceptrón e interfaz
+MarkI/
+├── index.html    # Estructura de la página, paneles y ventanas emergentes
+├── styles.css    # Estilos, paleta (guinda y dorado) y diseño adaptable
+├── app.js        # Modelo del perceptrón, interfaz, animación, registros y CSV
+├── LICENSE       # Texto de la licencia GNU
 └── README.md
 ```
-### 6.1 index.html
-Contiene la estructura: la escena de tres paneles (Retina, Asociación, Respuesta) con el lienzo superpuesto para las conexiones, las tarjetas de control (señal y entrenamiento, detalle, bitácora), las botoneras (incluyendo los botones de carga CSV, comparador, gráfica, guardado de estado y navegación ◀ ▶) y las ventanas (panel de potenciómetros, pesos en valores, comparador, gráfica de márgenes, explicaciones). Enlaza styles.css y carga 
-app.js
- con 
-defer
-. No contiene estilos ni scripts en línea.
 
-### 6.2 styles.css
-Define la paleta como variables CSS (
-:root
-, guinda y dorado), los componentes (paneles, tarjetas, perillas, modales, leyendas emergentes, ventanita de veredicto y sus colores) y dos puntos de corte (1020 px y 840 px) que reducen la escena y finalmente la apilan en vertical. Los modales del comparador y la gráfica reutilizan las clases existentes (.modal-fondo, .modal-caja, .tabla-scroll, table.valores), por lo que no añaden CSS nuevo al proyecto.
+### 6.1 `index.html`
 
-### 6.3 
-app.js
-Se organiza en dos grandes partes:
+Contiene la estructura de la página: encabezado, nota explicativa del modelo, la **escena de tres paneles** (retina, asociación y respuesta) con un `<canvas id="lienzo">` encima para dibujar las conexiones, y tres tarjetas de control y registro. También define las ventanas emergentes: panel de potenciómetros, explicaciones, tabla de valores, comparador y gráfica de márgenes, además de la leyenda flotante y la ventana de veredicto. Enlaza `styles.css` y carga `app.js` con `defer`, de modo que el DOM ya existe cuando el script se ejecuta.
 
-Parte	Contenido
-El modelo (puro, sin DOM)	Generación de conexiones con mulberry32 (semilla 1958), forward (la propagación S → A → R), 
-entrenarPaso
- y 
-entrenamientoAutomatico
- (la regla del perceptrón), pesosAleatorios, evaluarClases, calidadActual y esMejorCalidad (la marca), similitud/similitudes (Dice), normalizarPatron (recorte y escala de imágenes), claseDelPatron (la referencia para calificar) y los constructores de CSV. Al no tocar el DOM, el modelo se verifica automáticamente en Node con una batería de pruebas.
-La interfaz	Retina y dibujo, lienzo de conexiones, animarViaje (el viaje animado), entrenamientos con viaje visible, panel de potenciómetros y sus perillas arrastrables, tabla de valores, veredictos y ventanitas, bitácora, tabla de entrenamientos, lista de óptimos, carga de imágenes, leyendas emergentes y extensión CSV (parser, navegación, comparador, gráfica y guardado de estado).
+### 6.2 `styles.css`
+
+Define la paleta como variables CSS en `:root` (`--guinda`, `--dorado`, `--crema`, `--teal`, `--coral`, `--verde`, `--gris` y `--linea`) y los componentes: escena, retina, unidades A y R, perillas, modales, tablas, leyendas y ventanas de veredicto. Incluye puntos de corte en `1020px` (la escena se encoge), `900px` y `840px` (la escena se apila en vertical).
+
+### 6.3 `app.js`
+
+Está dividido en dos grandes bloques: un **modelo** sin dependencia del DOM y la **interfaz**, que solo se ejecuta en el navegador.
+
+| Bloque | Contenido |
+|--------|-----------|
+| Modelo | Constantes (`N_A = 24`, `ENTRADAS_POR_A = 40`, `UMBRAL_A = 2`, `W_MAX = 10`, `CLASES`), generador `mulberry32` con semilla 1958, `generarConexiones`, `forward` (evaluación completa), `detalleA`, `entrenarPaso`, `ajustarPeso`, `entrenamientoAutomatico`. |
+| Calidad y análisis | `evaluarClases` (acierto y margen por figura), `calidadActual`, `esMejorCalidad`, `contarTopes`, `similitud` y `similitudes` (coeficiente de Dice), `pesosAleatorios`, `normalizarPatron`, `claseDelPatron`. |
+| Archivos CSV | `escaparCSV`, `construirCSV` (bitácora), `construirCSVEntrenamientos` y `construirCSVOptimos`. |
+| Retina | `PRESETS`: las funciones que generan el Triángulo, el Círculo, el Cuadrado y la Letra T. |
+| Interfaz: retina y paneles | Construcción de la rejilla, de las unidades A y R y del panel de 24 × 4 perillas; ajuste manual (`pointerdown`, teclado); explicaciones `EXPLICACIONES`. |
+| Interfaz: lienzo y señal | `dibujarEstatico`, `animarSegmentos`, `animarViaje`, `verSenal`. |
+| Interfaz: entrenamiento | Botones de entrenamiento automático, precarga, reinicio y ajuste aleatorio; `registrarEntrenamiento`; `revisarOptimoManual`. |
+| Interfaz: registros | Bitácora (`registrar`, `log`), historiales en `localStorage` (`marki_entrenamientos_v1`, `marki_optimos_v1`) y descargas. |
+| Interfaz: extras | Tabla de valores, ventanas de veredicto y aviso, carga de imagen, carga de CSV y la extensión del comparador, la navegación, la gráfica de márgenes y «Guardar estado actual». |
+
+Al final del archivo, el bloque del modelo se exporta con `module.exports` cuando existe `module`, de modo que la lógica pura se puede importar desde Node para pruebas. Solo para depuración, el navegador expone `window.__markI_W()`, que devuelve la matriz de pesos.
 
 ### 6.4 Flujo de datos
+
 ```text
-Figura (botón · dibujo · imagen) ──► patrón de 400 bits ──► forward() ──► sumas R y veredicto
-                                        ▲                        │
-   Entrenamiento / ajuste manual ───────┴── mueven W (96 pesos) ──┘
-   Carga de CSV ──────────────────────┘
-                                                              └──► bitácora · tabla de entrenamientos · lista de óptimos · estado actual (CSV)
-Los pesos W son el único estado que «aprende»: todo lo demás (conexiones, umbral, figuras base) es fijo por diseño, como en la máquina real. Existen cuatro fuentes de W: entrenamiento automático, precarga determinista, ajuste manual/aleatorio y carga desde CSV. Las cuatro desembocan en el mismo panel de potenciómetros y la misma lógica de evaluación.
+Retina S ──► conexiones fijas ±1 ──► Unidades A ──► pesos W ──► Unidades R ──► respuesta ganadora
+(20 × 20)      (40 por A, sem. 1958)  (umbral 2)     (A → R)      (4 sumas)
+                                                       ▲
+              Entrenamiento · Precarga · Ajuste manual/aleatorio · CSV
 ```
+
+La función `forward` calcula todo el recorrido a partir del patrón de la retina y de la matriz de pesos `W`. La interfaz solo anima y muestra ese resultado.
+
+### 6.5 Estado y fuentes de W
+
+Los pesos **W** son el único estado que «aprende»: todo lo demás (conexiones, umbral, figuras base) es fijo por diseño, como en la máquina real.
+
+**Existen cuatro fuentes de W:**
+1. Entrenamiento automático
+2. Precarga determinista
+3. Ajuste manual/aleatorio
+4. Carga desde CSV
+
+Las cuatro desembocan en el mismo panel de potenciómetros y la misma lógica de evaluación.
+
 ---
 
 ## 7. Interfaz y salidas visuales
-La página se compone de: encabezado, la escena de tres paneles con las conexiones dibujadas sobre un lienzo, y las tarjetas de control y registro (La señal y el entrenamiento · Detalle de la unidad · Bitácora, tabla de entrenamientos y lista de óptimos).
 
-Código de colores:
+La página se compone de:
 
-Elemento	Representación
-Conexión S → A con señal +1 / −1	Línea verde / línea coral durante el viaje
-Unidad A encendida	Verde
-Respuesta ganadora (acierto)	Tarjeta verde con resplandor
-Respuesta incorrecta	Tarjeta roja
-Empate	Tarjetas en naranja
-Peso positivo / negativo / cero	Perilla girada a la derecha / a la izquierda / al centro; en la tabla de valores: verde / coral / gris
-Diferencia en el comparador	Verde (subió), coral (bajó), gris · (sin cambio)
-Las ventanas emergentes siguen el mismo código: 🏆 verde (acierta), 💀 rojo (falla), ⚖️ naranja (empata), 🔍 teal (sin referencia) y amarillo para los avisos de validación.
+- Encabezado
+- La escena de tres paneles con las conexiones dibujadas sobre un lienzo
+- Las tarjetas de control y registro (La señal y el entrenamiento · Detalle de la unidad · Bitácora, tabla de entrenamientos y lista de óptimos)
 
-En la gráfica de márgenes, cada figura tiene su color: Triángulo (dorado), Círculo (teal), Cuadrado (guinda) y Letra T (coral).
+**Código de colores:**
+
+| Elemento | Representación |
+|----------|----------------|
+| Fotocelda encendida | Ámbar, con pulso al iniciar el viaje |
+| Conexión S → A con señal +1 / −1 | Línea dorada / línea coral durante el viaje |
+| Conexión A → R con peso positivo / negativo / cero | Línea teal / coral / gris; el grosor crece con el valor absoluto del peso |
+| Unidad A encendida | Verde |
+| Unidad A seleccionada | Contorno dorado; sus 40 conexiones se dibujan sobre la retina |
+| Respuesta ganadora (acierto) | Tarjeta verde con resplandor |
+| Respuesta incorrecta | Tarjeta roja |
+| Empate | Tarjetas en naranja |
+| Peso positivo / negativo / cero | Perilla girada a la derecha / a la izquierda / al centro; en la tabla de valores: verde / coral / gris |
+| Diferencia en el comparador | Verde (subió), coral (bajó), gris (sin cambio) |
+
+Las ventanas emergentes siguen el mismo código:
+
+- 🏆 verde (acierta)
+- 💀 rojo (falla)
+- ⚖️ naranja (empata)
+- 🔍 teal (sin referencia)
+- Amarillo para los avisos de validación
+
+En la gráfica de márgenes, cada figura tiene su color:
+
+- **Triángulo:** dorado
+- **Círculo:** teal
+- **Cuadrado:** guinda
+- **Letra T:** coral
+
+Además, cuatro paneles se abren bajo demanda: el **panel de potenciómetros**, la tabla **«Los pesos en valores»**, el **comparador** (actual vs referencia) y los **márgenes de los óptimos cargados**.
+
 ---
 
 ## 8. Instalación y ejecución
-No requiere instalación ni servidor.
 
-Descarga o clona el repositorio y deja index.html, styles.css y app.js en la misma carpeta.
+**No requiere instalación ni servidor.**
 
-Abre index.html en el navegador (doble clic).
+1. Descarga o clona el repositorio
+2. Deja `index.html`, `styles.css` y `app.js` en la misma carpeta
+3. Abre `index.html` en el navegador (doble clic)
 
-Si prefieres un servidor local:
+**Si prefieres un servidor local:**
 
-bash
+```bash
 python3 -m http.server 8000
 # Abre http://localhost:8000
-Para publicarlo, basta con activar GitHub Pages sobre la rama que contiene los tres archivos: el simulador quedará en línea y ejecutable desde su enlace.
+```
 
-Existe además una versión de archivo único (Simulador_Perceptron_MarkI.html), generada a partir de estos tres archivos, pensada para repartirla en clase sin preocuparse de que viajen juntos.
+Para publicarlo, basta con activar **GitHub Pages** sobre la rama que contiene los tres archivos. La versión en línea de este proyecto está en <https://jcteacher-lab.github.io/MarkI/>.
 
 ---
+
 ## 9. Compatibilidad
-La aplicación usa Canvas 2D, SVG, Pointer Events, localStorage y sintaxis moderna de JavaScript. Funciona en versiones actuales de Chrome, Edge, Firefox y Safari, de escritorio y móvil. La tabla de entrenamientos y la lista de óptimos se guardan por navegador y por copia del archivo: entrenar en una pestaña o carpeta no entrena las demás. La descarga automática de archivos CSV puede pedir confirmación según la configuración del navegador. Durante la carga de un CSV, Chrome puede mostrar [Violation] 'load' handler took Nms en la consola: es el tiempo que el prompt() mantiene el hilo ocupado esperando al usuario — no es un error.
+
+La aplicación usa Canvas 2D, Pointer Events, `localStorage`, `Blob` para las descargas, `FileReader` para leer CSV y sintaxis moderna de JavaScript (`async/await`, operador `??`, propagación de objetos). Está pensada para las versiones actuales de Chrome, Edge, Firefox y Safari, de escritorio y móvil. Los navegadores anteriores a 2020 aproximadamente pueden no ejecutarla.
+
+Si el navegador bloquea el almacenamiento local (por ejemplo, en algunos modos de navegación privada), la tabla de entrenamientos y la lista de óptimos funcionan, pero solo viven durante la sesión.
 
 ---
+
 ## 10. Limitaciones conocidas
-Se muestran 24 unidades A de las 512 reales y 4 respuestas de las 8; es una reducción didáctica declarada.
 
-Los pesos son enteros por pasos (un paso = 13.5° de perilla, tope ±10); en la máquina real las posiciones eran continuas.
-
-Sin invarianza a traslación ni escala: una figura desplazada una sola celda puede clasificarse mal. Es fiel a la debilidad histórica del perceptrón; la carga de imágenes mitiga el problema normalizando la figura, pero la clasificación en sí no gana invarianza.
-
-Las figuras son siluetas llenas y se parecen entre sí (cuadrado y círculo difieren en pocas celdas), por lo que el margen de victoria no es enorme: el entrenamiento converge rápido, pero los pesos resultantes son sensibles a pequeñas perturbaciones del patrón.
-
-La detección de «peso óptimo» solo se dispara cuando el ajuste supera la marca con las 4 figuras correctas; un ajuste que iguale la marca sin superarla no se celebra (evita duplicados).
-
-El comparador y la gráfica requieren haber cargado un CSV previamente. El comparador solo compara contra una referencia (CSV cargado o instantánea actual); no mantiene un histórico de referencias.
-
-La gráfica dibuja todos los óptimos del CSV en una sola fila horizontal; con CSVs de más de ~80 filas, el ancho del SVG crece y puede requerir desplazamiento horizontal.
-
-El prompt() de selección de fila bloquea el hilo principal mientras espera. Si el usuario tarda, Chrome lo reporta como [Violation], aunque no es un fallo.
+- Es una **versión didáctica**: 24 de las 512 unidades A y 4 respuestas en lugar de 8, y las unidades R no se inhiben entre sí. No reproduce la capacidad de la máquina completa.
+- El **cableado S → A es fijo**: 40 entradas por unidad A, semilla 1958 y umbral 2, definidos como constantes en `app.js`. No se pueden cambiar desde la interfaz.
+- La retina es **binaria** (luz o sombra, sin tonos de gris), de 20 × 20. Al cargar una imagen se recorta al cuadrado central, se reduce, se umbraliza por luminosidad y se normaliza; con poco contraste puede quedar vacía o llena (la aplicación lo avisa) y conviene probar la casilla «Invertir».
+- La máquina **solo aprende las 4 figuras exactas** de los botones. Con otro tamaño, trazo o posición puede confundirse: es, precisamente, uno de los puntos débiles históricos del perceptrón.
+- Los pesos son **enteros con tope físico en ±10**, como las perillas de la máquina.
+- El entrenamiento automático parte del azar y tiene un **límite de 60 rondas**: no se garantiza que converja. Si se detiene, no agrega fila a la tabla.
+- Si dos o más respuestas empatan en la suma mayor, gana la primera en el orden Triángulo, Círculo, Cuadrado, Letra T; solo se declara «empate» cuando las cuatro sumas son iguales.
+- La **tabla de entrenamientos** y la **lista de óptimos** se conservan en el navegador que se usó: no se sincronizan entre dispositivos y se pierden si se borran los datos del sitio.
+- La **mejor marca** que decide qué es un nuevo óptimo se reinicia al abrir la página; la **bitácora** tampoco se conserva, así que conviene descargarla antes de cerrar.
+- La lista de la bitácora muestra solo los últimos 30 eventos; el CSV trae todos los de la sesión.
+- La carga desde CSV exige las 96 columnas con el nombre exacto (`A1 → Triángulo`, …) y los márgenes de la gráfica se leen del archivo, no se recalculan.
+- La animación de la señal es una representación visual: no simula los tiempos ni la electrónica de la máquina original.
 
 ---
+
 ## 11. Posibles extensiones
-Ideas para futuras iteraciones, ninguna necesaria para el uso actual:
 
-Exportar la gráfica como PNG: convertir el SVG generado a <canvas> y descargarlo, para incluir capturas en apuntes o presentaciones.
-
-Duplicar óptimo al portapapeles: botón que copie los pesos actuales como JSON, para pegarlos en otro equipo o sesión.
-
-Histórico de referencias: guardar en localStorage cada referencia del comparador para volver a comparar contra ellas sin recargar un CSV.
-
-Modo presentación: ocultar la bitácora y agrandar la escena para usar el simulador en proyección de clase.
-
-Simulación de transformaciones: trasladar, rotar o escalar las figuras base para demostrar experimentalmente el límite histórico del perceptrón (su falta de invarianza).
-
-Editor de figuras: permitir guardar figuras dibujadas a mano como nuevas clases, entrenarlas y compararlas con las 4 base.
-
-Entrenamiento por lotes: correr N entrenamientos desde semillas distintas y comparar sus márgenes con la gráfica, sin pasar por CSVs manuales.
+- Número configurable de unidades A (hasta 512) y de respuestas (hasta 8), y umbral, entradas por unidad y semilla ajustables desde la interfaz.
+- Figuras definidas por el usuario como nuevas clases.
+- Entrenar con variaciones de tamaño, posición y trazo para mejorar la generalización.
+- Animación del motor girando las perillas durante el entrenamiento.
+- Curva de aprendizaje (aciertos y márgenes por ronda) a partir de la tabla de entrenamientos.
+- Demostración de las limitaciones del perceptrón con problemas no linealmente separables.
+- Zoom, exportación de la gráfica de márgenes a PNG o SVG y de los resultados a PDF.
+- Modo de ejercicios con retroalimentación automática.
 
 ---
+
 ## 12. Referencias
-Rosenblatt, F. (1958). The Perceptron: A Probabilistic Model for Information Storage and Organization in the Brain. Psychological Review, 65(6), 386–408.
 
-Rosenblatt, F. (1962). Principles of Neurodynamics: Perceptrons and the Theory of Brain Mechanisms. Spartan Books.
-
-Hay, J. C., & Murray, A. E. (1960). Mark I Perceptron Operator's Manual. Cornell Aeronautical Laboratory, Report No. VG-1196-G-1.
-
-Block, H. D. (1962). The Perceptron: A Model for Brain Functioning. Reviews of Modern Physics, 34(1), 123–135.
-
-Minsky, M., & Papert, S. (1969). Perceptrons: An Introduction to Computational Geometry. MIT Press. — El análisis formal de los límites del perceptrón de una capa.
-
-Olazaran, M. (1996). A Sociological Study of the Official History of the Perceptrons Controversy. Social Studies of Science, 26(3), 611–659.
+- Rosenblatt, F. (1958). *The perceptron: a probabilistic model for information storage and organization in the brain*. Psychological Review, 65(6), 386–408.
+- Rosenblatt, F. (1960). *Perceptron simulation experiments*. Proceedings of the IRE, 48(3), 301–309.
+- Rosenblatt, F. (1962). *Principles of Neurodynamics: Perceptrons and the Theory of Brain Mechanisms*. Spartan Books.
+- Minsky, M. y Papert, S. (1969). *Perceptrons: An Introduction to Computational Geometry*. MIT Press.
+- Wikipedia. [Mark I Perceptron](https://en.wikipedia.org/wiki/Mark_I_Perceptron).
+- MDN Web Docs. [Canvas API](https://developer.mozilla.org/es/docs/Web/API/Canvas_API).
+- MDN Web Docs. [Pointer events](https://developer.mozilla.org/es/docs/Web/API/Pointer_events).
 
 ---
+
 ## 13. Licencia
-Este proyecto es material didáctico de uso libre. Puedes copiarlo, modificarlo y redistribuirlo citando la fuente. El diagrama original de la Mark I pertenece al dominio público (Cornell Aeronautical Laboratory, 1958–1960); esta réplica es una interpretación pedagógica contemporánea.
 
-Simulador del Perceptrón Mark I — versión con extensión CSV y herramientas de comparación.
+Este proyecto se distribuye bajo la licencia **GNU General Public License v3.0** (GPL-3.0). Puedes usar, estudiar, modificar y redistribuir el código, siempre que las obras derivadas se distribuyan bajo la misma licencia.
 
+El texto completo está en el archivo [`LICENSE`](LICENSE) de este repositorio y en <https://www.gnu.org/licenses/gpl-3.0.html>.
