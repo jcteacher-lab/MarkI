@@ -1,23 +1,4 @@
-<!DOCTYPE html>
-<html lang="es">
-<head>
-<meta charset="UTF-8">
-<title>Descargar README.md — Mark I</title>
-<style>
-  body{font-family:'Segoe UI',Arial,sans-serif;max-width:640px;margin:60px auto;padding:20px;background:#faf6ef;color:#2b2b2b;text-align:center}
-  h1{color:#611232;font-size:22px}
-  p{font-size:14px;color:#555;line-height:1.5}
-  button{padding:14px 30px;font-size:16px;background:#611232;color:#fff;border:none;border-radius:8px;cursor:pointer;margin-top:12px}
-  button:hover{background:#7a1740}
-  .ok{color:#2e9e5b;font-weight:700;margin-top:16px;min-height:20px}
-</style>
-</head>
-<body>
-<h1>Descargar README.md actualizado</h1>
-<p>Pulsa el botón para descargar el archivo <b>README.md</b> completo (Simulador del Perceptrón Mark I, con la extensión CSV y las 4 herramientas de comparación).</p>
-<button onclick="descargar()">⬇ Descargar README.md</button>
-<div class="ok" id="ok"></div>
-<textarea id="readme" style="display:none"># Simulador Interactivo del Perceptrón Mark I
+# Simulador Interactivo del Perceptrón Mark I
 
 Réplica didáctica e interactiva del diagrama **«Organization of the Mark I Perceptron»** (Rosenblatt, 1958–1960), implementada con HTML5, CSS3 y JavaScript puro, sin dependencias externas. La señal viaja de verdad: cada figura activa unas unidades de asociación concretas y la respuesta se calcula con los pesos actuales de las 96 perillas.
 
