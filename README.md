@@ -1,6 +1,6 @@
 # Simulador del Perceptrón · Mark I (1958)
 
-R�plica didáctica e interactiva de la máquina de Frank Rosenblatt: dibuja en la retina, mira cómo viaja la señal y entrena los pesos. Implementada con HTML5, CSS3 y JavaScript puro, sin dependencias externas.
+Réplica didáctica e interactiva de la máquina de Frank Rosenblatt: dibuja en la retina, mira cómo viaja la señal y entrena los pesos. Implementada con HTML5, CSS3 y JavaScript puro, sin dependencias externas.
 
 🔗 **Pruébalo en línea:** <https://jcteacher-lab.github.io/MarkI/>
 
