@@ -34,6 +34,7 @@ $$
 11. [Posibles extensiones](#11-posibles-extensiones)
 12. [Referencias](#12-referencias)
 13. [Licencia](#13-licencia)
+14. [Proyectos relacionados](#14-proyectos-relacionados)
 
 ---
 
@@ -439,3 +440,18 @@ Si el navegador bloquea el almacenamiento local (por ejemplo, en algunos modos d
 Este proyecto se distribuye bajo la licencia **GNU General Public License v3.0** (GPL-3.0). Puedes usar, estudiar, modificar y redistribuir el código, siempre que las obras derivadas se distribuyan bajo la misma licencia.
 
 El texto completo está en el archivo [`LICENSE`](LICENSE) de este repositorio y en <https://www.gnu.org/licenses/gpl-3.0.html>.
+
+---
+
+## 14. Proyectos relacionados
+
+- [**Simulador del Sistema Solar**](https://jcteacher-lab.github.io/sistemasolar/) — Simulador interactivo del Sistema Solar con órbitas keplerianas reales (elementos J2000), panel de datos físicos y guía de ejercicios en LaTeX.
+- [**Simulador de Tiro Parabólico**](https://jcteacher-lab.github.io/tiroparabolico) — Simulador educativo de movimiento de proyectiles con Canvas 2D.
+- [**Analizador de parábolas**](https://github.com/jcteacher-lab/analizadordeparabolas) — Herramienta didáctica para explorar la parábola: cambia a, h y k con deslizadores y observa cómo se traslada el vértice.
+- [**Graficador dinámico de parábolas**](https://github.com/jcteacher-lab/Graficador_dinamico_parabolas) — Simulador educativo que construye la gráfica y la ecuación de una parábola a partir de sus elementos geométricos: Vértice, Foco y Directriz.
+
+---
+
+> *"Imagina la inteligencia artificial como la nueva electricidad." – Andrew Ng*
+
+Hecho con ❤️ y con libertad — GPL v3 garantiza que seguirá siendo libre.
