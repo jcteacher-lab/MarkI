@@ -232,13 +232,14 @@ entrenamientoAutomatico
 La interfaz	Retina y dibujo, lienzo de conexiones, animarViaje (el viaje animado), entrenamientos con viaje visible, panel de potenciómetros y sus perillas arrastrables, tabla de valores, veredictos y ventanitas, bitácora, tabla de entrenamientos, lista de óptimos, carga de imágenes, leyendas emergentes y extensión CSV (parser, navegación, comparador, gráfica y guardado de estado).
 
 ### 6.4 Flujo de datos
-text
+```text
 Figura (botón · dibujo · imagen) ──► patrón de 400 bits ──► forward() ──► sumas R y veredicto
                                         ▲                        │
    Entrenamiento / ajuste manual ───────┴── mueven W (96 pesos) ──┘
    Carga de CSV ──────────────────────┘
                                                               └──► bitácora · tabla de entrenamientos · lista de óptimos · estado actual (CSV)
 Los pesos W son el único estado que «aprende»: todo lo demás (conexiones, umbral, figuras base) es fijo por diseño, como en la máquina real. Existen cuatro fuentes de W: entrenamiento automático, precarga determinista, ajuste manual/aleatorio y carga desde CSV. Las cuatro desembocan en el mismo panel de potenciómetros y la misma lógica de evaluación.
+```
 ---
 
 ## 7. Interfaz y salidas visuales
