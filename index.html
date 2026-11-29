@@ -1,0 +1,449 @@
+<!doctype html>
+<html lang="es">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Simulador del Perceptrón · Mark I (1958)</title>
+    <link rel="stylesheet" href="styles.css" />
+    <script src="app.js" defer></script>
+  </head>
+  <body>
+    <header>
+      <h1>Simulador del Perceptrón · Mark I (1958)</h1>
+      <p>
+        La máquina de Frank Rosenblatt, paso a paso: dibuja en la retina, mira
+        cómo viaja la señal y entrena los pesos.
+      </p>
+    </header>
+    <main>
+      <div class="nota">
+        <b>Cómo funciona el modelo:</b> la retina tiene 400 fotoceldas (20 × 20)
+        que solo distinguen luz (1) y sombra (0). Cada unidad de asociación suma
+        señales que le llegan por conexiones <b>fijas y aleatorias</b> (+1 o −1)
+        y se enciende si supera su umbral. Las unidades de respuesta suman las
+        unidades encendidas multiplicadas por los <b>pesos entrenables</b>: eso
+        es lo único que aprende, igual que en la Mark I real. Esos pesos viven
+        en los <b>potenciómetros</b>: pulsa «Ajustar potenciómetros» bajo las
+        unidades A para ver el panel y girarlos, como en el gabinete original.
+        <i
+          >Versión didáctica: se muestran 24 de las 512 unidades A y 4
+          respuestas (figuras) en vez de 8.</i
+        >
+      </div>
+
+      <div id="escena">
+        <canvas id="lienzo"></canvas>
+        <section class="panel" style="flex: 3.2 1 0; min-width: 0">
+          <h2>1 · Retina (unidades S)</h2>
+          <div class="sub">
+            Dibuja con el ratón o el dedo, carga una figura, o sube una imagen y
+            la convertimos a la rejilla.
+          </div>
+          <button class="btnInfo" data-info="retina">
+            ¿Qué es la fotocelda?
+          </button>
+          <div id="rejilla"></div>
+          <div class="botonera">
+            <button data-preset="0">Triángulo</button>
+            <button data-preset="1">Círculo</button>
+            <button data-preset="2">Cuadrado</button>
+            <button data-preset="3">Letra T</button>
+            <button id="btnLimpiar">Limpiar</button>
+          </div>
+          <div class="botonera">
+            <button id="btnCargarImagen">Cargar patrón desde imagen</button>
+          </div>
+          <div style="margin-top: 2px; font-size: 12.5px; color: #555">
+            <label
+              style="
+                display: inline-flex;
+                align-items: center;
+                gap: 4px;
+                cursor: pointer;
+              "
+              ><input type="checkbox" id="chkInvertir" /> Invertir (figura
+              clara, fondo oscuro)</label
+            >
+          </div>
+          <input
+            type="file"
+            id="inputImagen"
+            accept="image/*"
+            style="display: none"
+          />
+          <input
+            type="file"
+            id="inputCSV"
+            accept=".csv,text/csv"
+            style="display: none"
+          />
+          <div class="contador" id="contador">
+            0 fotoceldas encendidas de 400
+          </div>
+        </section>
+
+        <div class="flecha">
+          <div class="txt">conexiones aleatorias y fijas</div>
+          <div class="arr">→</div>
+          <button class="btnInfo" data-info="conexionesSA">
+            ¿Qué es esto?
+          </button>
+        </div>
+
+        <section class="panel" style="flex: 2.6 1 0; min-width: 0">
+          <h2>2 · Asociación (unidades A)</h2>
+          <div class="sub">Toca una unidad para ver su cuenta.</div>
+          <button class="btnInfo" data-info="unidadA">
+            ¿Qué es una unidad A?
+          </button>
+          <div id="unidadesA"></div>
+          <button
+            id="btnAjustar"
+            class="primario"
+            style="margin-top: 11px; width: 100%"
+          >
+            Ajustar potenciómetros
+          </button>
+          <div class="sub" style="margin: 5px 0 0; text-align: center">
+            Abre el panel de los pesos: verlos y girarlos a mano.
+          </div>
+        </section>
+
+        <div class="flecha">
+          <div class="txt">muchos a uno · pesos entrenables</div>
+          <div class="arr">→</div>
+          <button class="btnInfo" data-info="conexionesAR">
+            ¿Qué es esto?
+          </button>
+        </div>
+
+        <section class="panel" style="flex: 2.2 1 0; min-width: 0">
+          <h2>3 · Respuesta (unidades R)</h2>
+          <div class="sub">
+            La suma mayor gana: sale 1, las demás 0. Toca una respuesta para
+            saber más.
+          </div>
+          <button class="btnInfo" data-info="respuesta">
+            ¿Qué es una unidad R?
+          </button>
+          <div id="unidadesR"></div>
+        </section>
+      </div>
+
+      <div class="fila">
+        <section class="tarjeta">
+          <h3>La señal y el entrenamiento</h3>
+          <div class="botonera" style="margin-top: 0">
+            <button id="btnSenal" class="primario">
+              ▶ Ver viajar la señal
+            </button>
+          </div>
+          <div class="botonera">
+            <button id="btnAuto">
+              Entrenamiento automático (las 4 figuras)
+            </button>
+            <button
+              id="btnPrecarga"
+              aria-describedby="tipFlotante"
+              data-tip="«Pesos entrenados»: las posiciones de las 96 perillas tras un entrenamiento completo desde cero que clasifica bien las 4 figuras. No son un óptimo único: existen muchos juegos de pesos válidos (cada entrenamiento con arranque aleatorio encuentra otro); estos son los reproducibles desde cero."
+            >
+              Precargar pesos entrenados
+            </button>
+            <button id="btnValores">Ver pesos en valores</button>
+            <button id="btnPesos">Reiniciar pesos</button>
+            <button
+              id="btnAzar"
+              aria-describedby="tipFlotante"
+              data-tip="Revuelve las 96 perillas al azar (entre −2 y +2) sin aprender nada: es pura suerte. Puede salir favorable — acertar varias figuras, a veces las 4 — o adverso: descomponer una máquina ya entrenada y fallarlo todo. Para saber cómo quedó, pruébala con «Ver viajar la señal»."
+            >
+              🎲 Ajuste aleatorio
+            </button>
+            <button
+              id="btnCargarCSV"
+              aria-describedby="tipFlotante"
+              data-tip="Carga un juego de 96 pesos desde un CSV de óptimos (mismo formato que «Guardar óptimos» o el generador externo). Te pregunta qué fila aplicar y deja los pesos en el panel de potenciómetros, listos para probarlos con «Ver viajar la señal»."
+            >
+              📂 Cargar pesos desde CSV
+            </button>
+            <button
+              id="extBtnComparar"
+              aria-describedby="tipFlotante"
+              data-tip="Compara los pesos actuales con los del último CSV cargado. Muestra la diferencia perilla-por-perilla."
+            >
+              📊 Comparar con cargados
+            </button>
+            <button
+              id="extBtnGrafica"
+              aria-describedby="tipFlotante"
+              data-tip="Gráfica de los 4 márgenes de cada óptimo del CSV cargado. Más alto = más robusto."
+            >
+              📈 Ver márgenes del CSV
+            </button>
+            <button
+              id="extBtnGuardarEstado"
+              aria-describedby="tipFlotante"
+              data-tip="Exporta los pesos actuales como un CSV de un solo renglón (instantánea), sin pasar por la lista de óptimos."
+            >
+              💾 Guardar estado actual
+            </button>
+          </div>
+          <div id="resultado" style="margin-top: 10px; font-size: 14.5px"></div>
+          <div
+            class="botonera"
+            id="extNavOptimos"
+            style="display: none; align-items: center; margin-top: 4px"
+          >
+            <button id="extBtnOptimoPrev">◀ Anterior</button>
+            <span
+              id="extIndicadorOptimo"
+              style="
+                font-size: 13px;
+                color: #555;
+                padding: 0 4px;
+                font-variant-numeric: tabular-nums;
+              "
+              >—</span
+            >
+            <button id="extBtnOptimoNext">Siguiente ▶</button>
+            <span
+              id="extOrigenOptimo"
+              style="font-size: 12.5px; color: #666; margin-left: 6px"
+            ></span>
+          </div>
+        </section>
+
+        <section class="tarjeta">
+          <h3>Detalle</h3>
+          <div id="detalle">
+            Sin evaluar todavía. Carga una figura y pulsa «Ver viajar la señal».
+          </div>
+        </section>
+
+        <section class="tarjeta">
+          <h3>Bitácora</h3>
+          <ol id="bitacora"></ol>
+          <div class="botonera">
+            <button id="btnCSV">Guardar bitácora (CSV)</button>
+          </div>
+          <div class="contador">
+            <span id="contadorEventos">0</span> eventos registrados en esta
+            sesión (la lista de arriba muestra solo los últimos 30; el CSV los
+            trae todos, más el estado final de los potenciómetros).
+          </div>
+          <h3 style="margin-top: 16px">Tabla de entrenamientos</h3>
+          <div class="contador" style="margin-top: 0">
+            Cada entrenamiento terminado (automático o precarga) agrega
+            <b>una sola fila</b> con sus parámetros y resultados: rondas,
+            aciertos, márgenes y los 96 pesos finales. La tabla se acumula
+            aunque cierres la página, y su CSV la trae completa: lista para
+            analizar.
+          </div>
+          <div class="botonera">
+            <button id="btnCSVEntrenamientos">
+              Guardar entrenamientos (CSV)
+            </button>
+            <button id="btnBorrarEntrenamientos">Borrar historial</button>
+          </div>
+          <div class="contador">
+            <span id="contadorEntrenamientos">0</span> entrenamientos en la
+            tabla.
+          </div>
+          <h3 style="margin-top: 16px">Pesos óptimos encontrados</h3>
+          <div class="contador" style="margin-top: 0">
+            Si ajustando perillas <b>a mano</b> logras que la máquina clasifique
+            las 4 figuras mejor que su mejor marca (más aciertos, o los 4
+            aciertos con mayor margen total), la app lo celebra como un
+            <b>nuevo peso óptimo</b>, lo anota en esta lista y descarga su CSV
+            automáticamente. La lista se acumula aunque cierres la página, para
+            comparar óptimos más adelante.
+          </div>
+          <div class="botonera">
+            <button id="btnCSVOptimos">Guardar óptimos (CSV)</button>
+            <button id="btnBorrarOptimos">Borrar óptimos</button>
+          </div>
+          <div class="contador">
+            <span id="contadorOptimos">0</span> pesos óptimos encontrados.
+          </div>
+        </section>
+      </div>
+    </main>
+
+    <div id="tipFlotante" class="tip" role="tooltip"></div>
+    <div id="toastVeredicto" class="toast" role="status"></div>
+
+    <div id="modalAjuste" class="modal-fondo" aria-hidden="true">
+      <div
+        class="modal-caja modal-ancha"
+        role="dialog"
+        aria-modal="true"
+        aria-labelledby="modalTitulo"
+      >
+        <div class="modal-cab">
+          <h3 id="modalTitulo">Panel de potenciómetros · los pesos A → R</h3>
+          <button
+            id="btnCerrarModalX"
+            class="btnCerrarX"
+            aria-label="Cerrar panel"
+          >
+            ✕
+          </button>
+        </div>
+        <div class="modal-scroll">
+          <p class="modal-sub">
+            En la Mark I real, cada peso <b>era</b> un potenciómetro: su valor
+            estaba en la posición de la perilla, no en una memoria. Al entrenar,
+            un motorcito giraba las perillas de las unidades encendidas:
+            <b>un paso por cada error</b>. Centro = 0, derecha = positivo,
+            izquierda = negativo, con <b>tope físico en ±10</b>. Toca una fila
+            para llevar esa unidad al ajuste manual.
+          </p>
+          <div id="panelPerillas"></div>
+          <h4 class="modal-h4">Ajuste manual, como el operador</h4>
+          <p class="modal-sub">
+            Elige una unidad A y gira sus 4 perillas con el ratón o el dedo (o
+            con las flechas del teclado, si la perilla está seleccionada). Los
+            cambios se aplican al instante y quedan anotados en la bitácora.
+          </p>
+          <div class="modal-sel">
+            Unidad:
+            <select id="selUnidadA"></select>
+            <span id="modalEstado" class="modal-estado"></span>
+          </div>
+          <div id="perillasModal"></div>
+          <div class="botonera" style="margin-top: 10px">
+            <button id="btnCeroModal">Poner en cero esta unidad</button>
+          </div>
+        </div>
+        <div
+          class="botonera"
+          style="justify-content: space-between; margin-top: 12px"
+        >
+          <span style="display: flex; gap: 8px">
+            <button id="btnCeroTodas">Poner en cero todas</button>
+            <button id="btnValoresModal">Ver pesos en valores</button>
+          </span>
+          <span style="display: flex; gap: 8px">
+            <button
+              class="btnInfo"
+              data-info="potenciometro"
+              style="font-size: 13px; padding: 6px 11px; margin-top: 0"
+            >
+              ¿Qué es un potenciómetro?
+            </button>
+            <button id="btnCerrarModal" class="primario">Cerrar</button>
+          </span>
+        </div>
+      </div>
+    </div>
+
+    <div id="modalInfo" class="modal-fondo" aria-hidden="true">
+      <div
+        class="modal-caja"
+        role="dialog"
+        aria-modal="true"
+        aria-labelledby="infoTitulo"
+      >
+        <h3 id="infoTitulo"></h3>
+        <div id="infoCuerpo" class="modal-sub"></div>
+        <div
+          class="botonera"
+          style="justify-content: flex-end; margin-top: 12px"
+        >
+          <button id="btnCerrarInfo" class="primario">Cerrar</button>
+        </div>
+      </div>
+    </div>
+    <div id="modalValores" class="modal-fondo" aria-hidden="true">
+      <div
+        class="modal-caja"
+        role="dialog"
+        aria-modal="true"
+        aria-labelledby="valoresTitulo"
+        style="max-width: 560px"
+      >
+        <h3 id="valoresTitulo">
+          Los pesos en valores · las 96 perillas como números
+        </h3>
+        <div id="valoresResumen" class="modal-sub"></div>
+        <div id="tablaValores" class="tabla-scroll"></div>
+        <div class="modal-sub" style="margin-top: 8px">
+          La tabla se genera al abrirla, con las posiciones actuales de las
+          perillas: en verde los votos a favor, en coral los votos en contra y
+          los ceros atenuados.
+        </div>
+        <div
+          class="botonera"
+          style="justify-content: flex-end; margin-top: 12px"
+        >
+          <button id="btnCerrarValores" class="primario">Cerrar</button>
+        </div>
+      </div>
+    </div>
+    <div id="extModalComparador" class="modal-fondo" aria-hidden="true">
+      <div
+        class="modal-caja"
+        role="dialog"
+        aria-modal="true"
+        style="max-width: 640px"
+      >
+        <div class="modal-cab">
+          <h3>📊 Comparador · actual vs referencia</h3>
+          <button id="extBtnCerrarComp" class="btnCerrarX" aria-label="Cerrar">
+            ✕
+          </button>
+        </div>
+        <div id="extComparadorResumen" class="modal-sub"></div>
+        <div class="tabla-scroll"><div id="extComparadorTabla"></div></div>
+        <div
+          class="botonera"
+          style="justify-content: space-between; margin-top: 12px"
+        >
+          <button id="extBtnTomarRef">
+            Tomar actuales como nueva referencia
+          </button>
+          <button id="extBtnCerrarComp2" class="primario">Cerrar</button>
+        </div>
+      </div>
+    </div>
+
+    <div id="extModalGrafica" class="modal-fondo" aria-hidden="true">
+      <div
+        class="modal-caja modal-ancha"
+        role="dialog"
+        aria-modal="true"
+        style="max-width: 860px"
+      >
+        <div class="modal-cab">
+          <h3>📈 Márgenes de los óptimos cargados</h3>
+          <button id="extBtnCerrarGraf" class="btnCerrarX" aria-label="Cerrar">
+            ✕
+          </button>
+        </div>
+        <div class="modal-sub">
+          Cada grupo de 4 barras es un óptimo; cada barra, el margen de una
+          figura (su suma correcta menos la mayor suma rival). Más alto = más
+          robusto.
+        </div>
+        <div
+          id="extGraficaContenedor"
+          style="overflow-x: auto; padding: 8px 0"
+        ></div>
+        <div
+          class="botonera"
+          style="justify-content: flex-end; margin-top: 12px"
+        >
+          <button id="extBtnCerrarGraf2" class="primario">Cerrar</button>
+        </div>
+      </div>
+    </div>
+    <footer>
+      Réplica didáctica e interactiva del diagrama «Organization of the Mark I
+      Perceptron» (Rosenblatt, 1958–1960). Las conexiones retina → A se generan
+      una sola vez con una semilla fija (siempre son las mismas, como el
+      cableado de la máquina); los pesos A → R empiezan en cero y se ajustan con
+      la regla del perceptrón: si la respuesta es incorrecta, se refuerzan las
+      conexiones de las unidades A encendidas hacia la respuesta correcta y se
+      debilitan hacia la incorrecta.
+    </footer>
+  </body>
+</html>

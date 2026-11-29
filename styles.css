@@ -1,0 +1,686 @@
+  /* Simulador del Perceptrón Mark I (1958) — estilos
+   Réplica didáctica e interactiva del diagrama «Organization of the Mark I Perceptron».
+   Paleta guinda/dorada; componentes: escena de 3 paneles, perillas, modales, leyendas y veredictos. */
+:root {
+  --guinda: #611232;
+  --dorado: #a57f2c;
+  --crema: #faf6ef;
+  --teal: #1f5a57;
+  --coral: #e2574c;
+  --verde: #2e9e5b;
+  --gris: #8a8d8f;
+  --linea: #ddd3bd;
+}
+* {
+  box-sizing: border-box;
+}
+body {
+  margin: 0;
+  font-family: "Segoe UI", Calibri, Arial, sans-serif;
+  background: var(--crema);
+  color: #2b2b2b;
+}
+header {
+  background: var(--guinda);
+  color: #fff;
+  padding: 14px 20px;
+  border-bottom: 4px solid var(--dorado);
+}
+header h1 {
+  margin: 0;
+  font-size: 22px;
+}
+header p {
+  margin: 3px 0 0;
+  font-size: 13.5px;
+  opacity: 0.92;
+}
+main {
+  max-width: 1180px;
+  margin: 0 auto;
+  padding: 16px;
+}
+.nota {
+  background: #f3ead3;
+  border: 1px solid var(--linea);
+  border-radius: 8px;
+  padding: 9px 13px;
+  font-size: 13.5px;
+  margin-bottom: 14px;
+}
+#escena {
+  position: relative;
+  display: flex;
+  gap: 8px;
+  align-items: stretch;
+  justify-content: space-between;
+}
+#lienzo {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  z-index: 3;
+}
+.panel {
+  background: #fff;
+  border: 1px solid var(--linea);
+  border-radius: 10px;
+  padding: 12px;
+  z-index: 2;
+}
+.panel h2 {
+  margin: 0 0 4px;
+  font-size: 15.5px;
+  color: var(--guinda);
+}
+.panel .sub {
+  font-size: 12px;
+  color: #666;
+  margin-bottom: 9px;
+}
+.flecha {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  align-items: center;
+  z-index: 2;
+  min-width: 86px;
+}
+.flecha .arr {
+  font-size: 26px;
+  color: var(--dorado);
+  line-height: 1;
+}
+.flecha .txt {
+  font-size: 11px;
+  color: #666;
+  text-align: center;
+  max-width: 92px;
+}
+/* Retina */
+#rejilla {
+  display: grid;
+  grid-template-columns: repeat(20, 13px);
+  gap: 1.5px;
+  justify-content: center;
+}
+.celda {
+  width: 13px;
+  height: 13px;
+  background: #efe9db;
+  border: 1px solid #d8cfb8;
+  border-radius: 2px;
+  cursor: pointer;
+  padding: 0;
+}
+.celda.on {
+  background: #f7b731;
+  border-color: #c78f0a;
+  box-shadow: 0 0 4px #f7b731aa;
+}
+.celda.pulso {
+  box-shadow: 0 0 9px 3px #f7b731;
+}
+.botonera {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin-top: 10px;
+}
+button {
+  font-family: inherit;
+  font-size: 13px;
+  border: 1px solid var(--guinda);
+  background: #fff;
+  color: var(--guinda);
+  border-radius: 6px;
+  padding: 6px 11px;
+  cursor: pointer;
+}
+button:hover {
+  background: #f3e3ea;
+}
+button.primario {
+  background: var(--guinda);
+  color: #fff;
+}
+button.primario:hover {
+  background: #7a1740;
+}
+button:disabled {
+  opacity: 0.45;
+  cursor: wait;
+}
+.contador {
+  font-size: 12.5px;
+  color: #555;
+  margin-top: 8px;
+}
+/* Unidades A */
+#unidadesA {
+  display: grid;
+  grid-template-columns: repeat(3, 44px);
+  gap: 7px;
+  justify-content: center;
+}
+.ua {
+  width: 44px;
+  height: 44px;
+  border-radius: 50%;
+  border: 2px solid var(--gris);
+  background: #f1efe9;
+  color: #777;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 12px;
+  font-weight: 600;
+  cursor: pointer;
+}
+.ua.activa {
+  background: var(--verde);
+  border-color: #1e6e3e;
+  color: #fff;
+  box-shadow: 0 0 8px #2e9e5b88;
+}
+.ua.sel {
+  outline: 3px solid var(--dorado);
+  outline-offset: 1px;
+}
+/* Unidades R */
+#unidadesR {
+  display: flex;
+  flex-direction: column;
+  gap: 9px;
+}
+.ur {
+  border: 2px solid var(--gris);
+  border-radius: 8px;
+  padding: 7px 10px;
+  min-width: 172px;
+  background: #fbfaf7;
+}
+.ur .nom {
+  font-weight: 700;
+  font-size: 14px;
+  display: flex;
+  justify-content: space-between;
+}
+.ur .nom .bit {
+  font-size: 16px;
+  color: #999;
+}
+.ur .barra {
+  height: 9px;
+  background: #e9e2cf;
+  border-radius: 5px;
+  margin-top: 6px;
+  overflow: hidden;
+}
+.ur .barra i {
+  display: block;
+  height: 100%;
+  width: 0;
+  background: var(--teal);
+  transition: width 0.5s;
+}
+.ur .suma {
+  font-size: 12px;
+  color: #555;
+  margin-top: 3px;
+}
+.ur.ganadora {
+  border-color: var(--verde);
+  background: #eafaf0;
+  box-shadow: 0 0 10px #2e9e5b66;
+}
+.ur.ganadora .nom .bit {
+  color: var(--verde);
+}
+/* Controles y detalle */
+.fila {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 14px;
+  margin-top: 14px;
+}
+.tarjeta {
+  background: #fff;
+  border: 1px solid var(--linea);
+  border-radius: 10px;
+  padding: 12px 14px;
+  flex: 1;
+  min-width: 300px;
+}
+.tarjeta h3 {
+  margin: 0 0 8px;
+  font-size: 15px;
+  color: var(--guinda);
+}
+select {
+  font-family: inherit;
+  font-size: 13.5px;
+  padding: 6px;
+  border-radius: 6px;
+  border: 1px solid #bbb;
+}
+#detalle {
+  font-size: 13.5px;
+  line-height: 1.5;
+  min-height: 66px;
+}
+#bitacora {
+  font-size: 12.8px;
+  line-height: 1.45;
+  max-height: 190px;
+  overflow: auto;
+  margin: 0;
+  padding-left: 19px;
+}
+#bitacora li {
+  margin-bottom: 3px;
+}
+.ok {
+  color: var(--verde);
+  font-weight: 700;
+}
+.mal {
+  color: var(--coral);
+  font-weight: 700;
+}
+/* Leyenda emergente (tooltip): solo visible con el mouse encima o con foco de teclado */
+.tip {
+  position: fixed;
+  z-index: 60;
+  display: none;
+  max-width: 300px;
+  background: #2b2b2b;
+  color: #faf6ef;
+  font-size: 12.5px;
+  line-height: 1.45;
+  padding: 9px 11px;
+  border-radius: 8px;
+  box-shadow: 0 4px 14px rgba(0, 0, 0, 0.3);
+  pointer-events: none;
+}
+.tip.visible {
+  display: block;
+}
+/* Tabla de pesos en valores */
+.tabla-scroll {
+  max-height: 46vh;
+  overflow: auto;
+  margin-top: 10px;
+  border: 1px solid var(--linea);
+  border-radius: 8px;
+}
+table.valores {
+  border-collapse: collapse;
+  width: 100%;
+  font-size: 13px;
+}
+table.valores th,
+table.valores td {
+  padding: 4px 8px;
+  text-align: center;
+  border-bottom: 1px solid var(--linea);
+}
+table.valores th {
+  background: #efe7d2;
+  position: sticky;
+  top: 0;
+}
+table.valores td.unidad {
+  font-weight: 700;
+  text-align: left;
+}
+.vpos {
+  color: var(--verde);
+  font-weight: 700;
+}
+.vneg {
+  color: var(--coral);
+  font-weight: 700;
+}
+.vcero {
+  color: var(--gris);
+}
+/* Veredicto en el panel R: rojo si la respuesta es incorrecta, naranja si hay empate */
+.ur.erronea {
+  border-color: var(--coral);
+  background: #fdeceb;
+  box-shadow: 0 0 10px #e2574c55;
+}
+.ur.empate {
+  border-color: #e8930c;
+  background: #fdf3e0;
+  box-shadow: 0 0 10px #e8930c55;
+}
+/* Ventanita emergente de veredicto al terminar un viaje */
+.toast {
+  position: fixed;
+  left: 50%;
+  top: 16px;
+  transform: translate(-50%, -16px);
+  z-index: 70;
+  max-width: min(92vw, 430px);
+  padding: 11px 16px;
+  border-radius: 10px;
+  font-size: 14.5px;
+  line-height: 1.4;
+  text-align: center;
+  box-shadow: 0 6px 20px rgba(0, 0, 0, 0.28);
+  opacity: 0;
+  pointer-events: none;
+  transition:
+    opacity 0.25s,
+    transform 0.25s;
+}
+.toast.visible {
+  opacity: 1;
+  transform: translate(-50%, 0);
+  pointer-events: auto;
+  cursor: pointer;
+}
+.toast.t-ok {
+  background: #e7f6ec;
+  border: 2px solid var(--verde);
+  color: #14532d;
+}
+.toast.t-mal {
+  background: #fdeceb;
+  border: 2px solid var(--coral);
+  color: #7a1f18;
+}
+.toast.t-empate {
+  background: #fdf3e0;
+  border: 2px solid #e8930c;
+  color: #6b4a08;
+}
+.toast.t-info {
+  background: #eef4f3;
+  border: 2px solid var(--teal);
+  color: #173f3c;
+}
+.toast.t-aviso {
+  background: #fff7e0;
+  border: 2px solid #d9a404;
+  color: #5f4b08;
+}
+/* Panel de potenciómetros (ventana emergente) */
+.modal-caja.modal-ancha {
+  max-width: 600px;
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+}
+.modal-cab {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  gap: 10px;
+}
+.btnCerrarX {
+  border: none;
+  background: transparent;
+  font-size: 19px;
+  color: var(--guinda);
+  cursor: pointer;
+  padding: 1px 7px;
+  line-height: 1;
+}
+.btnCerrarX:hover {
+  background: #f3e3ea;
+  border-radius: 6px;
+}
+.modal-scroll {
+  overflow: auto;
+  margin-top: 4px;
+  padding-right: 3px;
+}
+.modal-h4 {
+  margin: 15px 0 4px;
+  color: var(--guinda);
+  font-size: 14.5px;
+}
+.pfila {
+  display: grid;
+  grid-template-columns: 34px repeat(4, 58px);
+  gap: 4px 10px;
+  align-items: center;
+  justify-content: center;
+  margin-bottom: 2px;
+}
+.pfila.encabezado {
+  font-size: 11.5px;
+  color: #666;
+  text-align: center;
+  margin-bottom: 5px;
+}
+.petiq {
+  font-size: 12px;
+  font-weight: 700;
+  color: var(--guinda);
+  text-align: right;
+}
+.pcelda {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  cursor: pointer;
+}
+.perilla {
+  position: relative;
+  border-radius: 50%;
+  background: radial-gradient(circle at 35% 32%, #5a5a5a, #262626 72%);
+  border: 2px solid #171717;
+  box-shadow:
+    0 1px 3px rgba(0, 0, 0, 0.4),
+    inset 0 0 0 2px #3d3d3d;
+  flex: 0 0 auto;
+}
+.perilla::before {
+  content: "";
+  position: absolute;
+  top: -6px;
+  left: 50%;
+  width: 2px;
+  height: 5px;
+  margin-left: -1px;
+  background: var(--dorado);
+}
+.perilla .aguja {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: 3px;
+  border-radius: 2px;
+  background: var(--dorado);
+  transform-origin: 50% 100%;
+  transition: transform 0.45s cubic-bezier(0.3, 1.4, 0.5, 1);
+}
+.perilla.chica {
+  width: 34px;
+  height: 34px;
+}
+.perilla.chica .aguja {
+  height: 13px;
+  margin: -13px 0 0 -1.5px;
+}
+.pvalor {
+  font-size: 10.5px;
+  color: #555;
+  margin-top: 1px;
+  font-variant-numeric: tabular-nums;
+}
+/* Perillas grandes del modal de ajuste (arrastrables) */
+#perillasModal {
+  display: flex;
+  gap: 16px;
+  flex-wrap: wrap;
+  margin-top: 12px;
+  justify-content: center;
+}
+.modal-fondo {
+  position: fixed;
+  inset: 0;
+  background: rgba(30, 20, 10, 0.5);
+  display: none;
+  align-items: center;
+  justify-content: center;
+  z-index: 50;
+  padding: 16px;
+}
+.modal-fondo.abierto {
+  display: flex;
+}
+.modal-caja {
+  background: var(--crema);
+  border: 2px solid var(--dorado);
+  border-radius: 12px;
+  max-width: 520px;
+  width: 100%;
+  padding: 18px 20px;
+  box-shadow: 0 12px 40px rgba(0, 0, 0, 0.35);
+  max-height: 92vh;
+  overflow: auto;
+}
+.modal-caja h3 {
+  margin: 0 0 6px;
+  color: var(--guinda);
+  font-size: 17px;
+}
+.modal-sub {
+  font-size: 13px;
+  line-height: 1.5;
+  margin: 0 0 10px;
+}
+.modal-sel {
+  display: flex;
+  gap: 10px;
+  align-items: center;
+  flex-wrap: wrap;
+  font-size: 13.5px;
+}
+.modal-estado {
+  color: #555;
+  font-size: 12.5px;
+}
+.modal-caja p {
+  margin: 0 0 8px;
+}
+button.btnInfo {
+  font-size: 11.5px;
+  padding: 3px 9px;
+  border-color: var(--dorado);
+  color: #7a5c14;
+  background: #fdf6e0;
+  margin-top: 4px;
+}
+button.btnInfo:hover {
+  background: #f7ead0;
+}
+.ur {
+  cursor: pointer;
+}
+.pgrande {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 2px;
+}
+.pgrande .pnom {
+  font-size: 11.5px;
+  color: #666;
+}
+.perilla.grande {
+  width: 62px;
+  height: 62px;
+  cursor: grab;
+  touch-action: none;
+}
+.perilla.grande:active {
+  cursor: grabbing;
+}
+.perilla.grande:focus-visible {
+  outline: 3px solid var(--dorado);
+  outline-offset: 2px;
+}
+.perilla.grande .aguja {
+  height: 24px;
+  margin: -24px 0 0 -1.5px;
+  width: 4px;
+}
+.pgrande .pvalor {
+  font-size: 13px;
+  font-weight: 700;
+  color: #2b2b2b;
+}
+footer {
+  max-width: 1180px;
+  margin: 0 auto;
+  padding: 0 16px 20px;
+  font-size: 12.3px;
+  color: #777;
+}
+@media (max-width: 900px) {
+  #escena {
+    flex-wrap: wrap;
+  }
+  .flecha {
+    flex-direction: row;
+    min-width: 100%;
+  }
+}
+/* Ajuste a ventanas angostas (zoom alto o pantallas chicas): primero la escena se
+     encoge un poco; si aun así no cabe, se apila en vertical en vez de salirse. */
+@media (max-width: 1020px) {
+  #rejilla {
+    grid-template-columns: repeat(20, 11px);
+  }
+  .celda {
+    width: 11px;
+    height: 11px;
+  }
+  #unidadesA {
+    grid-template-columns: repeat(3, 38px);
+    gap: 6px;
+  }
+  .ua {
+    width: 38px;
+    height: 38px;
+    font-size: 11px;
+  }
+  .flecha {
+    min-width: 58px;
+  }
+  .flecha .txt {
+    max-width: 64px;
+  }
+  .ur {
+    min-width: 150px;
+  }
+}
+@media (max-width: 840px) {
+  #escena {
+    flex-direction: column;
+  }
+  .flecha {
+    flex-direction: row;
+    min-width: 0;
+    padding: 2px 0;
+  }
+  .flecha .arr {
+    transform: rotate(90deg);
+  }
+  .flecha .txt {
+    max-width: none;
+  }
+  .ur {
+    min-width: 0;
+  }
+}
+/* Extensión: comparador y navegación de óptimos */
+#extComparadorTabla td { font-variant-numeric: tabular-nums; }
+#extComparadorTabla td.vcero { color: #bbb; }
+#extGraficaContenedor svg { display: block; }
